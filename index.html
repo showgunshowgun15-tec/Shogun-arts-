@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHOGUN ARTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;800&family=Noto+Sans+JP:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#181410;
+    --paper:#eae2ce;
+    --paper-dim:#ddd3b8;
+    --seal:#a3312a;
+    --moss:#5c6f4a;
+    --gold:#b8935a;
+    --line: rgba(24,20,16,0.12);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans JP',sans-serif;
+    overflow-x:hidden;
+  }
+
+  /* texture overlay */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(24,20,16,0.03) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(24,20,16,0.04) 0%, transparent 45%);
+    pointer-events:none;
+    z-index:1;
+  }
+
+  a{color:inherit;text-decoration:none;}
+
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.7rem;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--seal);
+  }
+
+  /* ===== NAV ===== */
+  nav{
+    position:fixed;
+    top:0;left:0;right:0;
+    z-index:100;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:1.4rem 6vw;
+    background:linear-gradient(to bottom, rgba(234,226,206,0.95), rgba(234,226,206,0));
+    backdrop-filter:blur(2px);
+  }
+  .logo{
+    font-family:'Shippori Mincho',serif;
+    font-weight:800;
+    font-size:1.3rem;
+    letter-spacing:0.08em;
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+  }
+  .logo .kanji{
+    color:var(--seal);
+    font-size:1.5rem;
+  }
+  .nav-links{
+    display:flex;
+    gap:2.2rem;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.75rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
+  .nav-links a{
+    position:relative;
+    padding-bottom:4px;
+  }
+  .nav-links a::after{
+    content:"";
+    position:absolute;
+    left:0;bottom:0;
+    width:0;height:1px;
+    background:var(--seal);
+    transition:width 0.3s ease;
+  }
+  .nav-links a:hover::after{width:100%;}
+
+  @media (max-width:720px){
+    .nav-links{display:none;}
+  }
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:6rem 6vw 4rem;
+    z-index:2;
+  }
+  .hero-kanji{
+    position:absolute;
+    font-family:'Shippori Mincho',serif;
+    font-size:clamp(18rem, 55vw, 44rem);
+    font-weight:800;
+    color:var(--ink);
+    opacity:0.055;
+    line-height:1;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    z-index:0;
+    user-select:none;
+    pointer-events:none;
+  }
+  .hero-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.75rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--seal);
+    margin-bottom:1.6rem;
+    opacity:0;
+    animation:riseIn 0.8s ease forwards;
+    animation-delay:0.1s;
+  }
+  h1.title{
+    font-family:'Shippori Mincho',serif;
+    font-weight:800;
+    font-size:clamp(3.2rem, 10vw, 7.5rem);
+    letter-spacing:0.02em;
+    line-height:0.95;
+    opacity:0;
+    animation:riseIn 0.9s ease forwards;
+    animation-delay:0.3s;
+  }
+  h1.title .accent{color:var(--seal);}
+  .brush-rule{
+    width:120px;
+    height:14px;
+    margin:1.8rem auto;
+    opacity:0;
+    animation:riseIn 0.9s ease forwards;
+    animation-delay:0.55s;
+  }
+  .tagline{
+    font-size:1.05rem;
+    font-weight:300;
+    max-width:32rem;
+    line-height:1.7;
+    color:rgba(24,20,16,0.75);
+    opacity:0;
+    animation:riseIn 0.9s ease forwards;
+    animation-delay:0.7s;
+  }
+  .tagline strong{font-weight:500;color:var(--ink);}
+
+  @keyframes riseIn{
+    from{opacity:0; transform:translateY(16px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .scroll-cue{
+    position:absolute;
+    bottom:2.5rem;
+    left:50%;
+    transform:translateX(-50%);
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.65rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:rgba(24,20,16,0.45);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:0.5rem;
+  }
+  .scroll-cue::after{
+    content:"";
+    width:1px;
+    height:28px;
+    background:rgba(24,20,16,0.3);
+    animation:pulseDown 1.8s ease-in-out infinite;
+  }
+  @keyframes pulseDown{
+    0%,100%{transform:scaleY(0.4); opacity:0.3;}
+    50%{transform:scaleY(1); opacity:1;}
+  }
+
+  /* ===== SECTIONS ===== */
+  section{
+    position:relative;
+    z-index:2;
+    padding:7rem 6vw;
+  }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:1rem;
+    margin-bottom:3.5rem;
+    border-bottom:1px solid var(--line);
+    padding-bottom:1.5rem;
+  }
+  .section-head h2{
+    font-family:'Shippori Mincho',serif;
+    font-weight:700;
+    font-size:clamp(2rem, 4vw, 2.8rem);
+  }
+  .section-head .count{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.75rem;
+    color:rgba(24,20,16,0.5);
+    letter-spacing:0.1em;
+  }
+
+  /* ===== GALLERY ===== */
+  .gallery{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:2.4rem;
+  }
+  @media (max-width:900px){
+    .gallery{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:600px){
+    .gallery{grid-template-columns:1fr;}
+  }
+
+  .scroll-card{
+    position:relative;
+    background:#f2ecdb;
+    border:1px solid var(--line);
+    padding:1rem 1rem 1.3rem;
+    box-shadow:0 1px 2px rgba(0,0,0,0.05);
+    transition:transform 0.35s ease, box-shadow 0.35s ease;
+    cursor:default;
+  }
+  .scroll-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 18px 30px -12px rgba(24,20,16,0.28);
+  }
+  .scroll-card .frame{
+    position:relative;
+    overflow:hidden;
+    aspect-ratio:4/5;
+    background:#0f0d0b;
+  }
+  .scroll-card .frame img{
+    width:100%;height:100%;
+    object-fit:cover;
+    display:block;
+    filter:sepia(0.12) contrast(1.03);
+    transition:transform 0.6s ease;
+  }
+  .scroll-card:hover .frame img{transform:scale(1.06);}
+
+  .seal{
+    position:absolute;
+    top:0.7rem; right:0.7rem;
+    width:44px; height:44px;
+    border-radius:50%;
+    background:var(--seal);
+    color:var(--paper);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Shippori Mincho',serif;
+    font-size:0.95rem;
+    font-weight:800;
+    opacity:0;
+    transform:scale(0.5) rotate(-15deg);
+    transition:opacity 0.35s ease, transform 0.35s ease;
+    box-shadow:0 4px 10px rgba(0,0,0,0.35);
+    z-index:5;
+  }
+  .scroll-card:hover .seal{
+    opacity:1;
+    transform:scale(1) rotate(0deg);
+  }
+
+  .card-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-top:1rem;
+  }
+  .card-meta h3{
+    font-family:'Shippori Mincho',serif;
+    font-size:1.15rem;
+    font-weight:700;
+  }
+  .card-meta .medium{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.65rem;
+    color:rgba(24,20,16,0.5);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  .card-tag{
+    display:inline-block;
+    margin-top:0.5rem;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.65rem;
+    color:var(--moss);
+    letter-spacing:0.05em;
+  }
+
+  /* ===== ABOUT ===== */
+  .about{
+    background:var(--ink);
+    color:var(--paper);
+  }
+  .about .section-head{border-bottom:1px solid rgba(234,226,206,0.15);}
+  .about .section-head h2{color:var(--paper);}
+  .about .section-head .count{color:rgba(234,226,206,0.5);}
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:4rem;
+    align-items:start;
+  }
+  @media (max-width:800px){
+    .about-grid{grid-template-columns:1fr;}
+  }
+  .about-text p{
+    font-size:1.05rem;
+    line-height:1.85;
+    font-weight:300;
+    color:rgba(234,226,206,0.85);
+    margin-bottom:1.4rem;
+  }
+  .about-text strong{color:var(--paper); font-weight:500;}
+  .stat-list{
+    display:flex;
+    flex-direction:column;
+    gap:1.6rem;
+  }
+  .stat{
+    border-left:2px solid var(--seal);
+    padding-left:1.2rem;
+  }
+  .stat .num{
+    font-family:'Shippori Mincho',serif;
+    font-size:2.3rem;
+    font-weight:800;
+    color:var(--gold);
+    display:block;
+    line-height:1;
+  }
+  .stat .label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.7rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:rgba(234,226,206,0.6);
+    margin-top:0.4rem;
+    display:block;
+  }
+
+  /* ===== COMMISSIONS ===== */
+  .commissions{
+    background:var(--paper-dim);
+  }
+  .comm-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:2px;
+    background:var(--ink);
+    border:1px solid var(--ink);
+  }
+  @media (max-width:800px){
+    .comm-grid{grid-template-columns:1fr;}
+  }
+  .comm-card{
+    background:var(--paper-dim);
+    padding:2.4rem 2rem;
+    position:relative;
+    transition:background 0.3s ease;
+  }
+  .comm-card:hover{background:var(--paper);}
+  .comm-card .mark{
+    font-family:'Shippori Mincho',serif;
+    font-size:1.8rem;
+    color:var(--seal);
+    margin-bottom:1rem;
+    display:block;
+  }
+  .comm-card h3{
+    font-family:'Shippori Mincho',serif;
+    font-size:1.25rem;
+    margin-bottom:0.6rem;
+  }
+  .comm-card p{
+    font-size:0.9rem;
+    line-height:1.6;
+    color:rgba(24,20,16,0.7);
+    font-weight:300;
+  }
+
+  /* ===== CONTACT / FOOTER ===== */
+  footer{
+    background:var(--ink);
+    color:var(--paper);
+    padding:5rem 6vw 2.5rem;
+    text-align:center;
+    position:relative;
+    z-index:2;
+  }
+  footer h2{
+    font-family:'Shippori Mincho',serif;
+    font-size:clamp(2rem,5vw,3.2rem);
+    font-weight:800;
+    margin-bottom:1rem;
+  }
+  footer h2 .accent{color:var(--seal);}
+  footer p{
+    color:rgba(234,226,206,0.65);
+    font-weight:300;
+    max-width:30rem;
+    margin:0 auto 2.2rem;
+    line-height:1.7;
+  }
+  .cta-seal{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:130px;height:130px;
+    border-radius:50%;
+    border:2px solid var(--seal);
+    color:var(--seal);
+    font-family:'Shippori Mincho',serif;
+    font-size:1rem;
+    letter-spacing:0.06em;
+    text-align:center;
+    line-height:1.3;
+    margin-bottom:2.5rem;
+    transition:background 0.3s ease, color 0.3s ease;
+    cursor:default;
+  }
+  .cta-seal:hover{background:var(--seal); color:var(--ink);}
+  .foot-bottom{
+    border-top:1px solid rgba(234,226,206,0.15);
+    margin-top:2.5rem;
+    padding-top:1.5rem;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.7rem;
+    letter-spacing:0.08em;
+    color:rgba(234,226,206,0.4);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  a:focus-visible, .comm-card:focus-visible{
+    outline:2px solid var(--seal);
+    outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span class="kanji">将</span>SHOGUN ARTS</div>
+  <div class="nav-links">
+    <a href="#gallery">Gallery</a>
+    <a href="#about">The Artist</a>
+    <a href="#commissions">Commissions</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-kanji">画</div>
+  <div class="hero-eyebrow">Ink &amp; Graphite Portfolio</div>
+  <h1 class="title">SHOGUN<br><span class="accent">ARTS</span></h1>
+  <svg class="brush-rule" viewBox="0 0 120 14" fill="none">
+    <path d="M2 8C20 2 40 12 60 6C80 0 100 10 118 5" stroke="#a3312a" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <p class="tagline">Character portraits and manga-style ink work, drawn one panel at a time. Every piece carries its own seal — <strong>this is hand-drawn, not printed.</strong></p>
+  <div class="scroll-cue">Scroll</div>
+</section>
+
+<section id="gallery">
+  <div class="section-head">
+    <h2>The Gallery</h2>
+    <div class="count">06 works on display</div>
+  </div>
+  <div class="gallery">
+
+    <div class="scroll-card">
+      <div class="frame">
+        <img src="images/luffy.jpg" alt="Pencil drawing of Monkey D. Luffy in Gear 5 form, laughing with wild white hair">
+        <div class="seal">将</div>
+      </div>
+      <div class="card-meta">
+        <h3>Gear 5</h3>
+        <span class="medium">Pencil</span>
+      </div>
+      <span class="card-tag">Monkey D. Luffy — One Piece</span>
+    </div>
+
+    <div class="scroll-card">
+      <div class="frame">
+        <img src="images/zoro.jpg" alt="Ink drawing of Roronoa Zoro wielding three swords with green haki-style smoke">
+        <div class="seal">将</div>
+      </div>
+      <div class="card-meta">
+        <h3>Three Sword Style</h3>
+        <span class="medium">Ink &amp; Marker</span>
+      </div>
+      <span class="card-tag">Roronoa Zoro — One Piece</span>
+    </div>
+
+    <div class="scroll-card">
+      <div class="frame">
+        <img src="images/asta.jpg" alt="Ink drawing of Asta gripping his black demon-slayer sword with red highlights">
+        <div class="seal">将</div>
+      </div>
+      <div class="card-meta">
+        <h3>Anti-Magic</h3>
+        <span class="medium">Ink &amp; Marker</span>
+      </div>
+      <span class="card-tag">Asta — Black Clover</span>
+    </div>
+
+    <div class="scroll-card">
+      <div class="frame">
+        <img src="images/demon-slayer.jpg" alt="Pencil sketches of Tanjiro, Zenitsu and a boar-masked demon slayer character with handwritten captions">
+        <div class="seal">将</div>
+      </div>
+      <div class="card-meta">
+        <h3>Demon Slayer Corps</h3>
+        <span class="medium">Pencil Study</span>
+      </div>
+      <span class="card-tag">Tanjiro, Zenitsu &amp; Inosuke</span>
+    </div>
+
+    <div class="scroll-card">
+      <div class="frame">
+        <img src="images/anime-girl.webp" alt="Torn paper collage style illustration of an anime girl's face with orange hair">
+        <div class="seal">将</div>
+      </div>
+      <div class="card-meta">
+        <h3>Torn Page</h3>
+        <span class="medium">Mixed Media</span>
+      </div>
+      <span class="card-tag">Original Character</span>
+    </div>
+
+    <div class="scroll-card">
+      <div class="frame">
+        <img src="images/portrait.jpg" alt="Pencil portrait study of an elderly man's weathered face">
+        <div class="seal">将</div>
+      </div>
+      <div class="card-meta">
+        <h3>Elder Study</h3>
+        <span class="medium">Pencil</span>
+      </div>
+      <span class="card-tag">Portrait Practice</span>
+    </div>
+
+  </div>
+</section>
+
+<section id="about" class="about">
+  <div class="section-head">
+    <h2>The Artist</h2>
+    <div class="count">est. 2026</div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>SHOGUN ARTS is a one-person studio — <strong>a 14-year-old</strong> working mostly in pencil, ink, and marker, drawing the characters and faces that stick with them after the anime episode ends or the manga panel turns.</p>
+      <p>The name comes from a simple idea: a shogun commands with discipline, not luck. Every piece here is built the same way — line by line, shade by shade, redone until it looks right, not just finished.</p>
+      <p>Every completed piece gets its own <strong>seal</strong> — a small mark of "this one's done." You'll see it appear when you hover over a piece in the gallery above.</p>
+    </div>
+    <div class="stat-list">
+      <div class="stat">
+        <span class="num">6+</span>
+        <span class="label">Pieces on display</span>
+      </div>
+      <div class="stat">
+        <span class="num">3</span>
+        <span class="label">Mediums — pencil, ink, marker</span>
+      </div>
+      <div class="stat">
+        <span class="num">98%</span>
+        <span class="label">Doesn't just draw well — studies well too</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="commissions" class="commissions">
+  <div class="section-head">
+    <h2>Commissions</h2>
+    <div class="count">open</div>
+  </div>
+  <div class="comm-grid">
+    <div class="comm-card">
+      <span class="mark">壱</span>
+      <h3>Character Portrait</h3>
+      <p>A single anime or manga character, drawn in pencil or ink from a reference image you send.</p>
+    </div>
+    <div class="comm-card">
+      <span class="mark">貳</span>
+      <h3>Custom OC</h3>
+      <p>An original character built from your description — outfit, expression, weapon, all your call.</p>
+    </div>
+    <div class="comm-card">
+      <span class="mark">參</span>
+      <h3>Portrait Study</h3>
+      <p>A realistic pencil portrait of a person, pet, or face — good for gifts.</p>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="cta-seal">Commission<br>Open</div>
+  <h2>Got a <span class="accent">character</span> in mind?</h2>
+  <p>Send a reference image and a few details about what you want — style, mood, characters — and SHOGUN ARTS will sketch out a plan before starting.</p>
+  <div class="foot-bottom">SHOGUN ARTS · Hand-drawn, always · A portfolio, not a print shop</div>
+</footer>
+
+</body>
+</html>
